@@ -323,6 +323,98 @@ details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: 
 .choice-row { display: flex; align-items: center; gap: 6px; }
 .choice-row .choice { flex: 1; margin: 8px 0; }
 .play-all { width: auto; margin: 0 0 8px; }
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  min-height: 40px;
+  margin: 4px 0 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+  text-decoration: none;
+  background: #fff;
+}
+.tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.tag-site { background: #e7eef5; color: #14324f; }
+.tag-official { background: #f4ead2; color: #6a4a12; }
+.tag-wait { background: #f8e8e4; color: #8d2f2f; }
+.thumbs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+.thumbs button.shot {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+  text-align: left;
+}
+.thumbs button.shot img {
+  width: 100%;
+  height: 132px;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+}
+.thumbs button.shot span {
+  display: block;
+  padding: 6px 8px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+dialog.shot-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #111;
+  color: #fff;
+}
+dialog.shot-dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+.shot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  background: #14324f;
+}
+.shot-bar p { margin: 0; font-size: 14px; }
+.shot-bar button, .shot-bar a {
+  color: #fff;
+  min-height: 40px;
+}
+.shot-stage {
+  overflow: auto;
+  height: calc(100dvh - 64px);
+  -webkit-overflow-scrolling: touch;
+  touch-action: pinch-zoom;
+}
+.shot-stage img {
+  width: 960px;
+  max-width: none;
+  height: auto;
+  display: block;
+}
 .sentence { user-select: text; }
 
 @media (prefers-reduced-motion: reduce) {
