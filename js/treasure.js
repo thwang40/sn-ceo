@@ -6,17 +6,39 @@
   var locked = false;
   var correctCount = 0;
 
+  function stereoFromClues(clues) {
+    var box = { profit: [], asset: [], liability: [], equity: [], ocf: [] };
+    clues.forEach(function (clue) {
+      var key = clue.key;
+      var line = "<p>" + SN.esc(clue.label + " " + clue.text) + "</p>";
+      if (key === "gm" || key === "om" || key === "nm" || key === "nii") box.profit.push(line);
+      else if (key === "debt" || key === "dpo" || key === "deposits" || key === "ib") box.liability.push(line);
+      else if (key === "equity") box.equity.push(line);
+      else if (key === "ccc") box.asset.push(line);
+      else box.asset.push(line);
+    });
+    function join(list) {
+      return list.join("");
+    }
+    return SNStereo.frame({
+      profit: join(box.profit),
+      asset: join(box.asset),
+      liability: join(box.liability),
+      equity: join(box.equity),
+      ocf: box.ocf.length ? join(box.ocf) : "<p>這張卡沒有單獨列營業現金流。</p>",
+      invest: "",
+      finance: ""
+    });
+  }
+
   function render() {
     var host = document.getElementById("hunt");
     var company = SNCompanies.byId(order[index]);
     var clues = SNCompanies.cluesFor(company);
     var html = '<p class="kicker">第 ' + (index + 1) + " / " + order.length + " 張 · 目前答對 " + correctCount + "</p>";
     html += "<h3>這組結構比較像誰？</h3>";
-    html += '<ul class="ratio-list">';
-    clues.forEach(function (clue) {
-      html += "<li><span class=\"k\">" + SN.esc(clue.label) + "</span><span class=\"v\">" + SN.esc(clue.text) + "</span></li>";
-    });
-    html += "</ul>";
+    html += "<p>數字照書上的財務立體模型擺：獲利在上，家底在下，現金流在右。</p>";
+    html += stereoFromClues(clues);
     html += company.choices
       .map(function (id) {
         return '<button type="button" class="choice" data-pick="' + id + '">' + SN.esc(SNCompanies.byId(id).name) + "</button>";

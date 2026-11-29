@@ -153,7 +153,25 @@
       })
       .join("");
     var sgrNow = result.sgr == null ? "起始淨值沒有大於零，這條參考線先不算。" : "目前約 " + (result.sgr * 100).toFixed(1) + "%。";
+    var last = result.years[5];
+    var gmRate = Number(document.getElementById("grossMargin").value) / 100;
+    var opexRate = Number(document.getElementById("opexRatio").value) / 100;
+    var gross = last.revenue * gmRate;
+    var oper = last.revenue * (gmRate - opexRate);
+    var ocf = last.dNwc == null ? null : last.ni - last.dNwc;
+    var diagram = SNStereo.frame({
+      profit:
+        "<p>銷 營收 " + money(last.revenue) + "</p><p>毛 毛利 " + money(gross) + "</p><p>營 未扣利息 " + money(oper) + "</p><p>淨 淨利 " + money(last.ni) + "</p>",
+      asset: "<p>期末現金 " + money(last.cash) + "</p><p>營運資金 " + money(last.nwc) + "</p>",
+      liability: "<p>期末借款 " + money(last.debt) + "</p>",
+      equity: "<p>權益沒有逐年滾，粗算在表下。</p>",
+      ocf: "<p>" + (ocf == null ? "第零年先不滾現金流。" : "營業約當 " + money(ocf)) + "</p>",
+      invest: "<p>" + (last.capex == null ? "第零年不列資本支出。" : "資本支出 " + money(last.capex)) + "</p>",
+      finance: "<p>本年新借 " + money(last.borrow) + "</p>"
+    });
     document.getElementById("table").innerHTML =
+      "<p>第 5 年的結果，擺進書上的財務立體模型。五年的明細仍在下面的表。</p>" +
+      diagram +
       "<table class=\"data\">" +
       head +
       body +
