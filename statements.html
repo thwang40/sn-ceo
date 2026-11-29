@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14324f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>三大報表組裝台｜CEO 練功房</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <div id="version-banner" class="banner" hidden></div>
+  <p id="sw-note" class="wrap warn" hidden></p>
+  <main class="wrap">
+    <p class="eyebrow">模組 1</p>
+    <h1>三大報表組裝台</h1>
+    <section class="panel">
+      <h2>先有一個畫面</h2>
+      <p>資產負債表是某一天的家底：公司握有什麼、欠誰、剩下屬於股東。損益表是一段期間的成績：交付了多少、耗了多少、剩下多少。現金流量表解釋同一段期間，銀行存款為什麼變多或變少。</p>
+      <p>同一筆交易常常同時改兩張表以上。淨利會進保留盈餘，但不等於現金已經進來。買原料先是存貨，賣出才變成成本。買機台的現金在購買當下出去，折舊只是以後把成本分年進費用。</p>
+    </section>
+    <section class="panel">
+      <h2>把卡片送回它的家</h2>
+      <p>先點卡片，再點位置。放錯可以點那張卡片拿回來。手機用點選即可，不必拖曳。</p>
+      <div id="pile" class="pile"></div>
+      <p id="assembly-status" class="muted"></p>
+      <p id="assembly-feedback"></p>
+      <div id="boards" class="boards"></div>
+      <button type="button" class="ghost" id="reset-assembly">卡片重排</button>
+    </section>
+    <section class="panel">
+      <h2>小濟刀具的六個動作</h2>
+      <p>下面是假設公司，單位是萬元，整數是為了心算。不是寶濟的真實財報。</p>
+      <div id="scenario"></div>
+      <button type="button" class="ghost" id="reset-scenario">情境重來</button>
+    </section>
+    <section class="panel">
+      <h2>小考</h2>
+      <div id="quiz"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="wrap site-footer"></footer>
+  <script src="js/version.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/statements.js"></script>
+</body>
+</html>

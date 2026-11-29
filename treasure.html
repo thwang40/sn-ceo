@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14324f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>海底尋寶｜CEO 練功房</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <div id="version-banner" class="banner" hidden></div>
+  <p id="sw-note" class="wrap warn" hidden></p>
+  <main class="wrap">
+    <p class="eyebrow">模組 2</p>
+    <h1>海底尋寶</h1>
+    <section class="panel">
+      <h2>數字會露出商業模式</h2>
+      <p>毛利率看出賣的是周轉還是定價權。天數看出現金先墊在客戶、倉庫，還是先占用供應商。負債比一定要配產業：銀行的存款、便利商店的門市租約，都不是製造廠那種借款。</p>
+      <p>每一張卡的比率都用公開財報的原值現算。天數以 365 天計，四捨五入到小數一位。對不上的科目就整家不放，或改列用得上的結構，並寫明原因。</p>
+      <p class="muted">各公司會計年度不同，比的是結構，不是同一年的規模。金額單位寫在揭曉後的出處裡。</p>
+    </section>
+    <section class="panel" id="hunt"></section>
+    <p class="no-print"><button type="button" class="ghost" id="reshuffle">換一輪順序</button></p>
+    <section class="panel">
+      <h2>這八家的出處</h2>
+      <ul id="source-index"></ul>
+    </section>
+    <section class="panel">
+      <h2>小考</h2>
+      <div id="quiz"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="wrap site-footer"></footer>
+  <script src="js/version.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/companies.js"></script>
+  <script src="js/treasure.js"></script>
+</body>
+</html>

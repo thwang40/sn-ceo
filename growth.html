@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14324f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>增長與資金模擬器｜CEO 練功房</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <div id="version-banner" class="banner" hidden></div>
+  <p id="sw-note" class="wrap warn" hidden></p>
+  <main class="wrap">
+    <p class="eyebrow">模組 3</p>
+    <h1>增長與資金模擬器</h1>
+    <section class="panel">
+      <h2>成長會吃現金</h2>
+      <p>營收變大、天數不變，應收和存貨的餘額仍會變大。變大的那一段要先墊出去。應付變長可以少墊一點。資本支出是另一筆現金。淨利沒有先扣掉這些，所以帳面賺錢仍可能要借錢。</p>
+      <div class="note">
+        <p>課堂上的成長曲線、策略與治理的兩個公式、基業長青方程式，公開資料沒有完整式子。這裡是教學用簡化模型，用來感覺「要不要借、擴張太快現金會怎樣」。上課請用老師的式子換掉這頁的粗算。</p>
+        <p>併購可以想成同一件事的放大：一次買進別人的營收、營運資金與設備。完整的併購看法留待上課，這頁先把現金缺口練熟。</p>
+      </div>
+      <p>預設像一家假設的刀具廠，單位百萬元，不是寶濟的真實數字。第 0 年是目前結構，不扣資本支出；第 1 到第 5 年才滾動。虧損不估退稅。利息用期初借款乘利率，並在稅前扣除。</p>
+    </section>
+    <section class="panel">
+      <div class="presets">
+        <button type="button" class="ghost" data-preset="steady">穩健</button>
+        <button type="button" class="ghost" data-preset="fast">拉高成長</button>
+        <button type="button" class="ghost" data-preset="stock">庫存變慢</button>
+        <button type="button" class="ghost" data-preset="margin">毛利下滑</button>
+      </div>
+      <div id="sliders"></div>
+      <details>
+        <summary>起始數字與稅率</summary>
+        <div class="fields">
+          <label>起始營收<input id="revenue" type="number" value="100" min="0" step="1"></label>
+          <label>起始現金<input id="cash" type="number" value="15" step="1"></label>
+          <label>安全現金<input id="minCash" type="number" value="8" step="1"></label>
+          <label>起始借款<input id="debt" type="number" value="20" min="0" step="1"></label>
+          <label>起始淨值（只用於粗算成長上線）<input id="equity" type="number" value="80" step="1"></label>
+          <label class="slider">稅率 <strong data-out="taxRate"></strong><input id="taxRate" type="range" min="0" max="40" value="20"></label>
+          <label class="slider">股利發放率 <strong data-out="payout"></strong><input id="payout" type="range" min="0" max="100" value="0"></label>
+        </div>
+      </details>
+      <div id="flags" class="note"></div>
+      <div class="chart-wrap" id="chart"></div>
+      <div class="legend" id="legend"></div>
+      <div class="table-scroll" id="table"></div>
+    </section>
+    <section class="panel">
+      <h2>小考</h2>
+      <div id="quiz"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="wrap site-footer"></footer>
+  <script src="js/version.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/growth-model.js"></script>
+  <script src="js/growth.js"></script>
+</body>
+</html>

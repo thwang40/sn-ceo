@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "超級數字力 CEO 練功房",
+  "short_name": "CEO練功房",
+  "description": "超級數字力 CEO 班的課前課後練習。資料只留在這台裝置。",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14324f",
+  "theme_color": "#14324f",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
