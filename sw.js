@@ -1,5 +1,5 @@
 /* 發版時 CACHE_VERSION 要與 version.json、js/version.js 相同。 */
-var CACHE_VERSION = "1.1.0";
+var CACHE_VERSION = "1.2.0";
 var CACHE = "snceo-" + CACHE_VERSION;
 var FILES = [
   "index.html",
@@ -10,6 +10,17 @@ var FILES = [
   "gravity.html",
   "diagnosis.html",
   "notebook.html",
+  "sources.html",
+  "js/sources.js",
+  "sources/img/course-dm.jpg",
+  "sources/img/course-full.jpg",
+  "sources/img/part01.jpg",
+  "sources/img/part02.jpg",
+  "sources/img/part03.jpg",
+  "sources/img/part04.jpg",
+  "sources/img/part05.jpg",
+  "sources/img/part06.jpg",
+  "sources/img/part07.jpg",
   "css/site.css",
   "js/version.js",
   "js/store.js",

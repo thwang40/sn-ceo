@@ -26,6 +26,7 @@ python3 -m http.server 8765
 | `gravity.html` | 財報地心引力（未知的模型標成待上課補充） |
 | `diagnosis.html` | 自己公司的診斷準備 |
 | `notebook.html` | 錯題本 |
+| `sources.html` | 來源與核對（官方頁截圖） |
 
 手機用 Safari 加入主畫面即可離線使用。版本顯示在每一頁最上方。
 

@@ -90,7 +90,7 @@ try {
     throw new Error("split mismatch " + JSON.stringify(remote) + " vs " + JSON.stringify(local));
   }
 
-  for (const path of ["index.html", "notebook.html", "diagnosis.html"]) {
+  for (const path of ["index.html", "notebook.html", "diagnosis.html", "sources.html"]) {
     await page.goto(BASE + path, { waitUntil: "networkidle0" });
     await grab(page);
   }
