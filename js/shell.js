@@ -58,6 +58,7 @@
   }
 
   function checkVersion() {
+    if (navigator.onLine === false) return;
     fetch("version.json?ts=" + Date.now(), { cache: "no-store" })
       .then(function (res) {
         if (!res.ok) return null;

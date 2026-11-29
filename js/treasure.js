@@ -104,9 +104,9 @@
       "。</p><p>" +
       SN.esc(company.explain) +
       "</p></div>" +
-      "<details><summary>數字從哪裡來</summary>" +
+      "<details><summary>數字從哪裡來</summary><div class=\"no-speak\">" +
       sourceBlock(company) +
-      "</details>" +
+      "</div></details>" +
       (index < order.length - 1
         ? '<button type="button" class="primary" id="next-card">下一張</button>'
         : '<p class="scoreline">八張走完，答對 ' + correctCount + " / " + order.length + "。</p>");

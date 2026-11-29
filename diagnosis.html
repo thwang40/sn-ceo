@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <header id="topbar"></header>
+  <header id="topbar" class="no-speak"></header>
   <div id="version-banner" class="banner" hidden></div>
   <p id="sw-note" class="wrap warn" hidden></p>
   <main class="wrap">
@@ -28,7 +28,7 @@
       <p>三天兩夜的最後階段會用你自己的財報做一對一。這裡先把關鍵數字收成比率，並產生一份可以印、可以複製的問題清單。</p>
       <p>同一欄請用同一個單位。銷貨成本用營收減毛利推算，所以毛利要填金額，不要填成百分比。天數用 365 天。現金轉換週期＝應收天數＋存貨天數－應付天數。</p>
       <p class="muted">空白就是空白，沒有預設成任何一家公司的財報。</p>
-      <div class="fields">
+      <div class="fields no-speak">
         <label>公司名稱（選填，只存在這台裝置）<input id="company" autocomplete="off" placeholder="可空白"></label>
         <label>金額單位
           <select id="unit">
@@ -39,23 +39,24 @@
         </label>
       </div>
     </section>
-    <div id="years"></div>
+    <div id="years" class="no-speak"></div>
     <div class="actions no-print">
       <button type="button" class="ghost" id="add-year">加一年</button>
     </div>
-    <section class="panel" id="report"></section>
+    <section class="panel no-speak" id="report"></section>
     <div class="actions no-print">
       <button type="button" class="primary" id="copy-report">複製問題清單</button>
       <button type="button" class="ghost" id="download-report">下載文字檔</button>
       <button type="button" class="ghost" id="print-report">列印</button>
       <button type="button" class="ghost" id="clear-diagnosis">清除這台裝置上的數字</button>
     </div>
-    <p id="io-status" class="muted no-print"></p>
+    <p id="io-status" class="muted no-print no-speak"></p>
   </main>
   <footer id="site-footer" class="wrap site-footer"></footer>
   <script src="js/version.js"></script>
   <script src="js/store.js"></script>
   <script src="js/shell.js"></script>
   <script src="js/diagnosis.js"></script>
+<script src="js/audio.js"></script>
 </body>
 </html>

@@ -29,6 +29,17 @@ python3 -m http.server 8765
 
 手機用 Safari 加入主畫面即可離線使用。版本顯示在每一頁最上方。
 
+## 語音
+
+每一句教學文字旁邊有播放鈕，用的是預錄 MP3，不是瀏覽器的機器人發音。檔案在 `audio/clips/`，對照表是 `audio/manifest.json`。改了頁面上的句子之後要重錄：
+
+```bash
+node scripts/collect_sentences.mjs
+python3 scripts/build_audio.py
+```
+
+需要已安裝的 `edge-tts` 與本機的 Chrome。語音角色是 `zh-TW-HsiaoChenNeural`。
+
 ## 發新版
 
 三處版本號要一起改，否則使用者看到的號碼、更新提示與離線快取會不一致：

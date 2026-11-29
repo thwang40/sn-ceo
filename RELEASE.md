@@ -6,6 +6,20 @@
 - `js/version.js` 的 `SN_VERSION`
 - `sw.js` 的 `CACHE_VERSION`
 
+文字有改、需要重錄語音時：
+
+```bash
+python3 -m http.server 8766
+node scripts/collect_sentences.mjs
+python3 scripts/build_audio.py
+```
+
+收集腳本會自己開一個暫時的網站。語音是微軟曉臻 `zh-TW-HsiaoChenNeural`（`edge-tts`）。男聲雲哲在這套連線上生不出音檔。速度不烤進音檔，網頁用 `playbackRate`，並把 `preservesPitch` 設為真。
+
+## 1.1.0 — 2026-11-29
+
+每一句解說、題目、選項與回饋旁邊加了播放鈕，文字保持顯示。語音是預錄的 MP3，放在 `audio/clips/`，服務工作執行緒會一併快取，離線也能聽。語速 0.7、0.85、1 倍，記在這台裝置。同一時間只播一句，再點一次就停。每個段落有「連續播放」。模組 6 裡自己填的數字不配語音。
+
 ## 1.0.0 — 2026-11-29
 
 第一版練功房。
