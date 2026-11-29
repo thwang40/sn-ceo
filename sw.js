@@ -1,5 +1,5 @@
 /* 發版時 CACHE_VERSION 要與 version.json、js/version.js 相同。 */
-var CACHE_VERSION = "1.0.0";
+var CACHE_VERSION = "1.1.0";
 var CACHE = "snceo-" + CACHE_VERSION;
 var FILES = [
   "index.html",
@@ -25,6 +25,8 @@ var FILES = [
   "js/gravity.js",
   "js/diagnosis.js",
   "js/notebook.js",
+  "js/audio.js",
+  "audio/manifest.json",
   "icons/icon-192.png",
   "icons/icon-512.png",
   "icons/apple-touch-icon.png",
@@ -38,7 +40,26 @@ self.addEventListener("install", function (event) {
   });
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      return cache.addAll(urls);
+      return cache.addAll(urls).then(function () {
+        return fetch(new URL("audio/manifest.json", self.location)).then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        }).then(function (manifest) {
+          var names = manifest && manifest.files ? manifest.files : [];
+          var clipUrls = names.map(function (name) {
+            return new URL("audio/clips/" + name, self.location).href;
+          });
+          var chain = Promise.resolve();
+          for (var i = 0; i < clipUrls.length; i += 25) {
+            (function (batch) {
+              chain = chain.then(function () {
+                return cache.addAll(batch);
+              });
+            })(clipUrls.slice(i, i + 25));
+          }
+          return chain;
+        });
+      });
     }).then(function () {
       return self.skipWaiting();
     })

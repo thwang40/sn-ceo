@@ -46,31 +46,17 @@
     var result = SNGrowth.project(read());
     var flags = [];
     if (result.lossMaking) flags.push("費用率不低於毛利率，本業在這個模型裡會虧。先問價格與成本，借錢補虧損通常越補越大。");
-    if (result.openingCashBelowMin) flags.push("起始現金已經低於你設的安全水位。第 0 年先不自動借款，從第 1 年起若還低於水位才補。");
+    if (result.openingCashBelowMin) flags.push("起始現金已經低於你設的安全水位。第零年先不自動借款，從第一年起若還低於水位才補。");
     var shortYears = result.years.filter(function (row) {
       return row.t > 0 && row.borrow > 0.05;
     });
     if (shortYears.length) {
-      flags.push(
-        "第 " +
-          shortYears
-            .map(function (row) {
-              return row.t;
-            })
-            .join("、") +
-          " 年現金會低於安全水位，模型補上借款。五年合計新借 " +
-          money(result.totalBorrow) +
-          "。"
-      );
+      flags.push("有年份的現金會低於安全水位，模型會補上借款。哪一年、新借多少，看下面的表。");
     } else {
       flags.push("這組條件下，五年都沒有跌破安全現金，模型沒有新增借款。");
     }
     if (result.sgr != null && Number(document.getElementById("growth").value) / 100 > result.sgr + 0.005 && shortYears.length) {
-      flags.push(
-        "成長率高過粗算的自有資金上線（約 " +
-          (result.sgr * 100).toFixed(1) +
-          "%），而且現金要靠借款補。這不是不能做，是要先寫得出還款從哪來。"
-      );
+      flags.push("成長率高過粗算的自有資金上線，而且現金要靠借款補。這不是不能做，是要先寫得出還款從哪來。上線的百分比寫在表的下方。");
     }
     document.getElementById("flags").innerHTML = flags
       .map(function (text) {
@@ -166,8 +152,14 @@
         );
       })
       .join("");
-    var sgr = result.sgr == null ? "起始淨值沒有大於 0，不算這條參考線。" : "約 " + (result.sgr * 100).toFixed(1) + "%。算法是第 0 年淨利／起始淨值 ×（1－股利發放率）。";
-    document.getElementById("table").innerHTML = "<table class=\"data\">" + head + body + "</table><p class=\"muted\">自有資金大約撐得住的成長率（教科書粗算，不是課堂那兩條公式）：" + SN.esc(sgr) + " 單位與營收相同，預設是百萬元。</p>";
+    var sgrNow = result.sgr == null ? "起始淨值沒有大於零，這條參考線先不算。" : "目前約 " + (result.sgr * 100).toFixed(1) + "%。";
+    document.getElementById("table").innerHTML =
+      "<table class=\"data\">" +
+      head +
+      body +
+      "</table><p>自有資金大約撐得住的成長率，是第零年淨利除以起始淨值，再乘上留下來的盈餘比例。這是教科書的粗算，不是課堂那兩條公式。</p><p class=\"no-speak muted\">" +
+      SN.esc(sgrNow) +
+      "單位與營收相同，預設是百萬元。數字會跟著拉桿變，所以這一行不配語音。</p>";
   }
 
   var QUIZ = [
