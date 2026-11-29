@@ -245,12 +245,32 @@
         return "<li>" + SN.esc(q) + "</li>";
       })
       .join("");
+    var latest = null;
+    for (var r = rows.length - 1; r >= 0; r--) {
+      if (rows[r].revenue != null) latest = rows[r];
+    }
+    var diagram = "";
+    if (latest) {
+      var oper = latest.gross != null && latest.opex != null ? latest.gross - latest.opex : null;
+      diagram = SNStereo.frame({
+        profit:
+          "<p>銷 營收 " + fmt(latest.revenue, 1) + "</p><p>毛 毛利 " + fmt(latest.gross, 1) + "</p><p>營 毛利減費用 " + fmt(oper, 1) + "</p><p>淨 淨利 " + fmt(latest.ni, 1) + "</p>",
+        asset:
+          "<p>現金 " + fmt(latest.cash, 1) + "</p><p>應收 " + fmt(latest.ar, 1) + "，" + fmt(latest.dso, 1) + " 天</p><p>存貨 " + fmt(latest.inv, 1) + "，" + fmt(latest.dio, 1) + " 天</p>",
+        liability: "<p>應付 " + fmt(latest.ap, 1) + "，" + fmt(latest.dpo, 1) + " 天</p><p>借款 " + fmt(latest.debt, 1) + "</p>",
+        equity: "<p>淨值這張表沒有要你填。</p>",
+        ocf: "<p>現金流量沒有逐項填，現金轉換週期 " + fmt(latest.ccc, 1) + " 天。</p>",
+        invest: "<p>資本支出 " + fmt(latest.capex, 1) + "</p>",
+        finance: "<p>借款餘額看左邊的負債格。</p>"
+      });
+    }
     document.getElementById("report").innerHTML =
       "<h2>" +
       SN.esc(data.company || "我的公司") +
       "</h2><p>單位：" +
       SN.esc(data.unit) +
       "</p>" +
+      (diagram ? "<p>最近一年照書上的財務立體模型擺。多年的比率仍在下面。</p>" + diagram : "") +
       '<div class="table-scroll"><table class="data"><tr><th>年度</th><th>毛利率</th><th>淨利率</th><th>應收天數</th><th>存貨天數</th><th>應付天數</th><th>現金轉換週期</th></tr>' +
       table +
       "</table></div><h3>帶到一對一的問題</h3><ol>" +

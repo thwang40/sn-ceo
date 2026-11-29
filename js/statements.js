@@ -1,10 +1,10 @@
 (function () {
   var GROUPS = [
-    { id: "asset", title: "資產負債表", sub: "資產" },
+    { id: "asset", title: "資產負債表", sub: "現（資產）" },
     { id: "liability", title: "資產負債表", sub: "負債" },
     { id: "equity", title: "資產負債表", sub: "權益" },
-    { id: "is", title: "損益表", sub: "這一段期間" },
-    { id: "cfo", title: "現金流量表", sub: "營業" },
+    { id: "is", title: "損益表", sub: "長期穩定獲利能力" },
+    { id: "cfo", title: "現金流量表", sub: "OCF" },
     { id: "cfi", title: "現金流量表", sub: "投資" },
     { id: "cff", title: "現金流量表", sub: "籌資" }
   ];
@@ -84,13 +84,13 @@
       })
       .join("");
     if (!left.length) pile.innerHTML = '<p class="muted">卡片都送出去了。</p>';
-    boards.innerHTML = GROUPS.map(function (group) {
+    function slotBox(groupId) {
       var items = CARDS.filter(function (card) {
-        return placed[card.id] === group.id;
+        return placed[card.id] === groupId;
       });
       var inner = items
         .map(function (card) {
-          var ok = card.group === group.id;
+          var ok = card.group === groupId;
           return (
             '<button type="button" class="slot ' +
             (ok ? "is-correct" : "is-wrong") +
@@ -104,19 +104,20 @@
           );
         })
         .join("");
-      return (
-        '<section class="board"><h3>' +
-        SN.esc(group.title) +
-        "</h3><p class=\"kicker\">" +
-        SN.esc(group.sub) +
-        '</p><div class="slot-list" data-group="' +
-        group.id +
-        '">' +
-        (inner || '<button type="button" class="slot" data-group-btn="' + group.id + '">把選中的卡片放到這裡</button>') +
-        (inner ? '<button type="button" class="slot" data-group-btn="' + group.id + '">再放一張</button>' : "") +
-        "</div></section>"
-      );
-    }).join("");
+      var more = inner
+        ? '<button type="button" class="slot" data-group-btn="' + groupId + '">再放一張</button>'
+        : '<button type="button" class="slot" data-group-btn="' + groupId + '">放到這裡</button>';
+      return inner + more;
+    }
+    boards.innerHTML = SNStereo.frame({
+      profit: slotBox("is"),
+      asset: slotBox("asset"),
+      liability: slotBox("liability"),
+      equity: slotBox("equity"),
+      ocf: slotBox("cfo"),
+      invest: slotBox("cfi"),
+      finance: slotBox("cff")
+    });
 var correct = CARDS.filter(function (card) {
     return placed[card.id] === card.group;
   }).length;
@@ -276,22 +277,10 @@ var correct = CARDS.filter(function (card) {
   var prev = null;
   var scenarioNoted = {};
 
-  function sheet(title, rows, s, previous) {
-    var body = rows
-      .map(function (row) {
-        var changed = previous && previous[row.key] !== s[row.key];
-        return (
-          "<tr" +
-          (changed ? ' class="changed"' : "") +
-          "><td>" +
-          SN.esc(row.label) +
-          "</td><td>" +
-          s[row.key] +
-          "</td></tr>"
-        );
-      })
-      .join("");
-    return '<section class="sheet"><h3>' + SN.esc(title) + "</h3><table>" + body + "</table></section>";
+  function changed(keys) {
+    if (!prev) return "";
+    for (var i = 0; i < keys.length; i++) if (prev[keys[i]] !== state[keys[i]]) return " changed";
+    return "";
   }
 
   function renderScenario() {
@@ -317,28 +306,30 @@ var correct = CARDS.filter(function (card) {
       if (stepIndex < STEPS.length - 1) html += '<button type="button" class="primary" id="next-step">下一步</button>';
       else html += '<p class="okbox">六步走完。期初現金 80，加上營業 ' + s.cfo + "、投資 " + s.cfi + "、籌資 " + s.cff + "，期末現金 " + s.cash + "。</p>";
     }
+    var gross = s.rev - s.cogs;
+    var oper = gross - s.opex;
     html += '<div class="statements" data-balance="' + (balanced && cashBridge === s.cash ? "ok" : "bad") + '">';
-    html += sheet("資產負債表", [
-      { key: "cash", label: "現金" },
-      { key: "ar", label: "應收帳款" },
-      { key: "inv", label: "存貨" },
-      { key: "fa", label: "固定資產" },
-      { key: "loan", label: "借款" },
-      { key: "ap", label: "應付帳款" },
-      { key: "capital", label: "股本" },
-      { key: "re", label: "保留盈餘" }
-    ], s, prev);
-    html += sheet("損益表（本期）", [
-      { key: "rev", label: "營收" },
-      { key: "cogs", label: "銷貨成本" },
-      { key: "opex", label: "費用" },
-      { key: "ni", label: "淨利" }
-    ], s, prev);
-    html += sheet("現金流量（累計）", [
-      { key: "cfo", label: "營業" },
-      { key: "cfi", label: "投資" },
-      { key: "cff", label: "籌資" }
-    ], s, prev);
+    html += SNStereo.frame({
+      profit:
+        '<p class="' + changed(["rev"]) + '">銷 營收 ' + s.rev + '</p>' +
+        '<p class="' + changed(["rev", "cogs"]) + '">毛 毛利 ' + gross + '</p>' +
+        '<p class="' + changed(["rev", "cogs", "opex"]) + '">營 營業利益 ' + oper + '</p>' +
+        '<p class="' + changed(["ni"]) + '">淨 淨利 ' + s.ni + "</p>",
+      asset:
+        '<p class="' + changed(["cash"]) + '">現金 ' + s.cash + '</p>' +
+        '<p class="' + changed(["ar"]) + '">應收 ' + s.ar + '</p>' +
+        '<p class="' + changed(["inv"]) + '">存貨 ' + s.inv + '</p>' +
+        '<p class="' + changed(["fa"]) + '">固定資產 ' + s.fa + "</p>",
+      liability:
+        '<p class="' + changed(["loan"]) + '">借款 ' + s.loan + '</p>' +
+        '<p class="' + changed(["ap"]) + '">應付 ' + s.ap + "</p>",
+      equity:
+        '<p class="' + changed(["capital"]) + '">股本 ' + s.capital + '</p>' +
+        '<p class="' + changed(["re"]) + '">保留盈餘 ' + s.re + "</p>",
+      ocf: '<p class="' + changed(["cfo"]) + '">營業 ' + s.cfo + "</p>",
+      invest: '<p class="' + changed(["cfi"]) + '">投資 ' + s.cfi + "</p>",
+      finance: '<p class="' + changed(["cff"]) + '">籌資 ' + s.cff + "</p>"
+    });
     html += "</div>";
     html += "<p class=\"muted\">資產 " + assets + "，負債加權益 " + right + (balanced ? "，兩邊平衡。" : "，兩邊不平衡，請回報這個畫面。") + "</p>";
     host.innerHTML = html;

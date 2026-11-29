@@ -323,6 +323,59 @@ details summary { cursor: pointer; font-weight: 700; min-height: 44px; display: 
 .choice-row { display: flex; align-items: center; gap: 6px; }
 .choice-row .choice { flex: 1; margin: 8px 0; }
 .play-all { width: auto; margin: 0 0 8px; }
+.stereo-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 8px 0 12px; }
+.stereo {
+  min-width: 680px;
+  display: grid;
+  grid-template-columns: 190px minmax(220px, 1fr) 168px;
+  grid-template-areas:
+    "mode profit cash"
+    "mode sheet cash";
+  gap: 8px;
+  align-items: stretch;
+}
+.st-mode { grid-area: mode; }
+.st-profit { grid-area: profit; }
+.st-cf { grid-area: cash; }
+.st-bs { grid-area: sheet; }
+.st-mode, .st-cf, .st-bs, .st-profit {
+  border: 1.5px solid #9aa0a8;
+  border-radius: 8px;
+  background: #fff;
+  padding: 8px;
+  color: #4d5560;
+}
+.st-profit { border-color: #e23d8c; color: #3a2430; }
+.st-h { margin: 0; font-weight: 800; letter-spacing: 0.02em; }
+.st-profit > .st-h { color: #e23d8c; text-align: center; font-size: 1.05rem; }
+.st-cf > .st-h, .st-mode > .st-h { text-align: center; }
+.st-sub, .st-cap, .st-mini, .st-arrow, .st-empty { margin: 2px 0 6px; font-size: 13px; color: #6b7280; }
+.st-pl { list-style: none; margin: 6px 0; padding: 0; }
+.st-pl li { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+.st-pl i, .st-now {
+  width: 1.7em; height: 1.7em; border-radius: 50%;
+  border: 2px solid #e23d8c; color: #e23d8c;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-style: normal; font-weight: 800; flex: none;
+}
+.st-now { border-color: #6b7280; color: #374151; }
+.st-pl em { font-style: normal; color: #9aa0a8; font-size: 12px; }
+.st-bs { display: grid; grid-template-columns: 1fr 1fr; padding: 0; overflow: hidden; }
+.st-asset, .st-struct { padding: 8px; min-height: 140px; }
+.st-asset { border-right: 1.5px solid #9aa0a8; }
+.st-liab { border-bottom: 1.5px solid #9aa0a8; padding-bottom: 6px; margin-bottom: 6px; }
+.st-oval {
+  border: 1.5px solid #9aa0a8; border-radius: 999px; text-align: center;
+  padding: 4px 8px; margin: 6px auto; background: #fff; font-size: 13px; max-width: 12em;
+}
+.st-bridge { display: flex; justify-content: center; margin: -2px 0 4px; }
+.st-cf .st-oval { border-color: #6b7280; font-weight: 800; }
+.stereo .slot, .stereo .st-drop p { font-size: 14px; }
+.stereo .slot { min-height: 40px; margin: 4px 0; }
+.stereo .changed { background: #fff4d2; font-weight: 700; border-radius: 6px; }
+@media (min-width: 980px) {
+  .stereo { min-width: 0; }
+}
 .source-link {
   display: inline-flex;
   align-items: center;

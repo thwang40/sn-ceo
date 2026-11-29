@@ -203,7 +203,7 @@ async def main() -> None:
             os.remove(os.path.join(CLIP_DIR, name))
     files = sorted(file_id + ".mp3" for file_id in wanted)
     with open(MANIFEST, "w", encoding="utf-8") as handle:
-        json.dump({"version": "1.2.0", "voice": VOICE, "files": files}, handle, ensure_ascii=False, indent=2)
+        json.dump({"version": "1.3.0", "voice": VOICE, "files": files}, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
     total = sum(os.path.getsize(os.path.join(CLIP_DIR, name)) for name in files)
     print(f"{len(files)} clips, {total / 1048576:.2f} MiB, voice {VOICE}")
