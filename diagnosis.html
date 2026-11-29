@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14324f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>我的公司診斷準備｜CEO 練功房</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <div id="version-banner" class="banner" hidden></div>
+  <p id="sw-note" class="wrap warn" hidden></p>
+  <main class="wrap">
+    <p class="eyebrow">模組 6</p>
+    <h1>我的公司診斷準備</h1>
+    <section class="panel privacy">
+      <h2>數字只留在這台裝置</h2>
+      <p>你填的營收、毛利、存貨、借款，都存在這台瀏覽器的 localStorage（鍵名 snceo-diagnosis-v1）。不會送到伺服器，不會寫進這個網站的檔案，也不會出現在版本庫。換手機、清瀏覽器資料或按下方清除，內容就沒了。請自行備份。</p>
+      <p id="storage-warn" class="warn" hidden>這台瀏覽器目前不能保存。數字只留在本次開啟期間，仍然不會送出。</p>
+    </section>
+    <section class="panel">
+      <h2>怎麼填</h2>
+      <p>三天兩夜的最後階段會用你自己的財報做一對一。這裡先把關鍵數字收成比率，並產生一份可以印、可以複製的問題清單。</p>
+      <p>同一欄請用同一個單位。銷貨成本用營收減毛利推算，所以毛利要填金額，不要填成百分比。天數用 365 天。現金轉換週期＝應收天數＋存貨天數－應付天數。</p>
+      <p class="muted">空白就是空白，沒有預設成任何一家公司的財報。</p>
+      <div class="fields">
+        <label>公司名稱（選填，只存在這台裝置）<input id="company" autocomplete="off" placeholder="可空白"></label>
+        <label>金額單位
+          <select id="unit">
+            <option>新台幣千元</option>
+            <option>新台幣萬元</option>
+            <option>新台幣百萬元</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <div id="years"></div>
+    <div class="actions no-print">
+      <button type="button" class="ghost" id="add-year">加一年</button>
+    </div>
+    <section class="panel" id="report"></section>
+    <div class="actions no-print">
+      <button type="button" class="primary" id="copy-report">複製問題清單</button>
+      <button type="button" class="ghost" id="download-report">下載文字檔</button>
+      <button type="button" class="ghost" id="print-report">列印</button>
+      <button type="button" class="ghost" id="clear-diagnosis">清除這台裝置上的數字</button>
+    </div>
+    <p id="io-status" class="muted no-print"></p>
+  </main>
+  <footer id="site-footer" class="wrap site-footer"></footer>
+  <script src="js/version.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/diagnosis.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14324f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>兩套帳到一套帳｜CEO 練功房</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <header id="topbar"></header>
+  <div id="version-banner" class="banner" hidden></div>
+  <p id="sw-note" class="wrap warn" hidden></p>
+  <main class="wrap">
+    <p class="eyebrow">模組 4</p>
+    <h1>兩套帳到一套帳</h1>
+    <section class="panel">
+      <h2>事實一套，觀點可以很多</h2>
+      <p>經營要看的月報，和申報用的財報，應該來自同一批交易。月報多的是切法：產品線、客戶、廠別、接單還沒出貨。申報多的是法令要求的分類與表達。兩邊不該各有一套營收或一套庫存。</p>
+      <p>商業會計要求會計事項依事實入帳。管理報表是多一種看法，不是另一本隱藏帳。這頁只談怎麼把帳收成一套、讓數字開始幫經營做決定。不提供少報、隱匿或任何避稅做法。過去帳和實況怎麼調，請找會計師與法律顧問。</p>
+      <p>能拿來經營的月報，至少要看得到：本業毛利、費用裡哪些固定、現金、應收與存貨天數、接單尚未出貨。只剩申報用的年度總數，老闆仍然是在開沒有儀表的車。</p>
+    </section>
+    <section class="panel">
+      <h2>把步驟排順</h2>
+      <p>用上移、下移排成你認為做得到的順序，再對答案。</p>
+      <div id="order-list"></div>
+      <button type="button" class="primary" id="check-order">對一下順序</button>
+      <div id="order-result"></div>
+    </section>
+    <section id="scenes"></section>
+    <section class="panel">
+      <h2>小考</h2>
+      <div id="quiz"></div>
+    </section>
+  </main>
+  <footer id="site-footer" class="wrap site-footer"></footer>
+  <script src="js/version.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/books.js"></script>
+</body>
+</html>

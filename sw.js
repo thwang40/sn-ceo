@@ -1,0 +1,108 @@
+/* 發版時 CACHE_VERSION 要與 version.json、js/version.js 相同。 */
+var CACHE_VERSION = "1.0.0";
+var CACHE = "snceo-" + CACHE_VERSION;
+var FILES = [
+  "index.html",
+  "statements.html",
+  "treasure.html",
+  "growth.html",
+  "books.html",
+  "gravity.html",
+  "diagnosis.html",
+  "notebook.html",
+  "css/site.css",
+  "js/version.js",
+  "js/store.js",
+  "js/shell.js",
+  "js/quiz.js",
+  "js/home.js",
+  "js/statements.js",
+  "js/companies.js",
+  "js/treasure.js",
+  "js/growth-model.js",
+  "js/growth.js",
+  "js/books.js",
+  "js/gravity.js",
+  "js/diagnosis.js",
+  "js/notebook.js",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/apple-touch-icon.png",
+  "manifest.webmanifest"
+];
+
+self.addEventListener("install", function (event) {
+  var base = new URL("./", self.location);
+  var urls = FILES.map(function (file) {
+    return new URL(file, base).href;
+  });
+  event.waitUntil(
+    caches.open(CACHE).then(function (cache) {
+      return cache.addAll(urls);
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.filter(function (key) {
+          return key !== CACHE;
+        }).map(function (key) {
+          return caches.delete(key);
+        })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+self.addEventListener("message", function (event) {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+self.addEventListener("fetch", function (event) {
+  var url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("/version.json")) return;
+  if (event.request.method !== "GET") return;
+  event.respondWith(route(event.request));
+});
+
+function route(request) {
+  var cacheName = CACHE;
+  if (request.mode === "navigate") {
+    return fetch(request)
+      .then(function (fresh) {
+        if (fresh && fresh.ok) {
+          var copy = fresh.clone();
+          caches.open(cacheName).then(function (cache) {
+            cache.put(request, copy);
+          });
+        }
+        return fresh;
+      })
+      .catch(function () {
+        return caches.match(request).then(function (cached) {
+          if (cached) return cached;
+          return caches.match(new URL("index.html", self.location));
+        });
+      });
+  }
+  return caches.match(request).then(function (cached) {
+    if (cached) return cached;
+    return fetch(request).then(function (fresh) {
+      if (fresh && fresh.ok) {
+        var copy = fresh.clone();
+        caches.open(cacheName).then(function (cache) {
+          cache.put(request, copy);
+        });
+      }
+      return fresh;
+    });
+  });
+}
