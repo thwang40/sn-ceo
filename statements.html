@@ -26,12 +26,17 @@
     </section>
     <section class="panel">
       <h2>把卡片送回它的家</h2>
-      <p>先點卡片，再點位置。放錯可以點那張卡片拿回來。手機用點選即可，不必拖曳。</p>
-      <div id="pile" class="pile"></div>
-      <p id="assembly-status" class="muted"></p>
-      <p id="assembly-feedback"></p>
-      <p>下面照書上的財務立體模型來排：獲利在上、家底在下、現金流在右。卡片還是先點再放，家沒有換，只是位子換了。</p>
-      <div id="boards"></div>
+      <p>左邊是卡片，右邊是模型。拖到格子上就放進去，也可以先點卡片再點位置。放錯可以拖回左邊，或點那張拿回來。拖卡片不會播出語音。</p>
+      <p>手機比較窄時，卡片改成模型上方那一條，往下看模型時它還黏在畫面上。</p>
+      <div class="assembly-split">
+        <div id="pile" class="pile" data-drop="pool"></div>
+        <div class="assembly-board">
+          <p id="assembly-status" class="muted"></p>
+          <p id="assembly-feedback"></p>
+          <p>下面照書上的財務立體模型來排：獲利在上、家底在下、現金流在右。家沒有換，只是位子換了。</p>
+          <div id="boards"></div>
+        </div>
+      </div>
       <button type="button" class="ghost" id="reset-assembly">卡片重排</button>
     </section>
     <section class="panel">
