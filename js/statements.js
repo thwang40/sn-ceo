@@ -83,7 +83,7 @@
         );
       })
       .join("");
-    if (!left.length) pile.innerHTML = '<p class="muted">卡片都送出去了。</p>';
+    if (!left.length) pile.insertAdjacentHTML("beforeend", '<p class="muted pile-empty">卡片都送出去了。</p>');
     function slotBox(groupId) {
       var items = CARDS.filter(function (card) {
         return placed[card.id] === groupId;
@@ -99,7 +99,7 @@
             '">' +
             SN.esc(card.label) +
             "<small>" +
-            (ok ? "放對了" : "再想一下，點一下拿回來") +
+            (ok ? "放對了" : "再想一下，拖回去或點一下拿回來") +
             "</small></button>"
           );
         })
@@ -107,7 +107,7 @@
       var more = inner
         ? '<button type="button" class="slot" data-group-btn="' + groupId + '">再放一張</button>'
         : '<button type="button" class="slot" data-group-btn="' + groupId + '">放到這裡</button>';
-      return inner + more;
+      return '<div class="drop-zone" data-drop="' + groupId + '">' + inner + more + "</div>";
     }
     boards.innerHTML = SNStereo.frame({
       profit: slotBox("is"),
@@ -122,7 +122,7 @@ var correct = CARDS.filter(function (card) {
     return placed[card.id] === card.group;
   }).length;
   if (correct === CARDS.length) status.textContent = "16 張都放對了。";
-  else status.textContent = "放對 " + correct + " / " + CARDS.length + (selected ? "。現在選的是「" + cardById(selected).label + "」。" : "。先點一張卡片，再點它該去的位置。");
+  else status.textContent = "放對 " + correct + " / " + CARDS.length + (selected ? "。現在選的是「" + cardById(selected).label + "」。" : "。拖到格子上，或先點卡片再點位置。");
     var fb = document.getElementById("assembly-feedback");
     pile.querySelectorAll("[data-card]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -134,33 +134,10 @@ var correct = CARDS.filter(function (card) {
     boards.querySelectorAll("[data-group-btn]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (!selected) {
-          fb.textContent = "先點上方的卡片。";
+          fb.textContent = "先點左邊的卡片，或直接把卡片拖過來。";
           return;
         }
-        var card = cardById(selected);
-        var group = btn.getAttribute("data-group-btn");
-        placed[card.id] = group;
-        if (group === card.group) {
-          fb.textContent = "對。「" + card.label + "」" + card.why;
-          SNStore.resolveWrong("statements", "card-" + card.id);
-        } else {
-          fb.textContent = "先拿回來。「" + card.label + "」" + card.why;
-          if (!noted[card.id]) {
-            noted[card.id] = true;
-            SNStore.addWrong({
-              module: "statements",
-              moduleName: "三大報表組裝台",
-              qid: "card-" + card.id,
-              prompt: "「" + card.label + "」該放在哪一區？",
-              yours: groupName(group),
-              correct: groupName(card.group),
-              explain: card.why
-            });
-          }
-        }
-        selected = null;
-        savePractice();
-        renderAssembly();
+        placeOnto(selected, btn.getAttribute("data-group-btn"));
       });
     });
     boards.querySelectorAll("[data-placed]").forEach(function (btn) {
@@ -175,6 +152,164 @@ var correct = CARDS.filter(function (card) {
       });
     });
   }
+
+  function placeOnto(id, group) {
+    var card = cardById(id);
+    var fb = document.getElementById("assembly-feedback");
+    if (!card || !group) return;
+    placed[id] = group;
+    if (group === card.group) {
+      fb.textContent = "對。「" + card.label + "」" + card.why;
+      SNStore.resolveWrong("statements", "card-" + card.id);
+    } else {
+      fb.textContent = "先拿回來。「" + card.label + "」" + card.why;
+      if (!noted[card.id]) {
+        noted[card.id] = true;
+        SNStore.addWrong({
+          module: "statements",
+          moduleName: "三大報表組裝台",
+          qid: "card-" + card.id,
+          prompt: "「" + card.label + "」該放在哪一區？",
+          yours: groupName(group),
+          correct: groupName(card.group),
+          explain: card.why
+        });
+      }
+    }
+    selected = null;
+    savePractice();
+    renderAssembly();
+  }
+
+  var dragState = null;
+  var swallowClick = false;
+  var ghost = null;
+
+  function cardFromEvent(event) {
+    var el = event.target && event.target.closest ? event.target.closest("[data-card], [data-placed]") : null;
+    if (!el || !el.closest(".assembly-split")) return null;
+    return el;
+  }
+
+  function zoneFromPoint(x, y) {
+    if (ghost) ghost.hidden = true;
+    var el = document.elementFromPoint(x, y);
+    if (ghost) ghost.hidden = false;
+    if (!el || !el.closest) return null;
+    var zone = el.closest("[data-drop]");
+    return zone ? zone.getAttribute("data-drop") : null;
+  }
+
+  function clearOver() {
+    document.querySelectorAll(".is-over").forEach(function (node) {
+      node.classList.remove("is-over");
+    });
+  }
+
+  function markOver(name) {
+    clearOver();
+    if (!name) return;
+    var zone = document.querySelector('[data-drop="' + name + '"]');
+    if (zone) zone.classList.add("is-over");
+  }
+
+  function beginGhost(label, x, y) {
+    ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.textContent = label;
+    document.body.appendChild(ghost);
+    moveGhost(x, y);
+    document.body.classList.add("is-card-dragging");
+  }
+
+  function moveGhost(x, y) {
+    if (!ghost) return;
+    ghost.style.left = x + "px";
+    ghost.style.top = y + "px";
+  }
+
+  function endGhost() {
+    if (ghost) ghost.remove();
+    ghost = null;
+    clearOver();
+    document.body.classList.remove("is-card-dragging");
+    document.querySelectorAll(".is-dragging").forEach(function (node) {
+      node.classList.remove("is-dragging");
+    });
+  }
+
+  document.addEventListener("pointerdown", function (event) {
+    if (event.button != null && event.button !== 0) return;
+    var card = cardFromEvent(event);
+    if (!card) return;
+    var id = card.getAttribute("data-card") || card.getAttribute("data-placed");
+    dragState = {
+      id: id,
+      label: cardById(id).label,
+      x: event.clientX,
+      y: event.clientY,
+      pointerId: event.pointerId,
+      moved: false,
+      el: card
+    };
+    try {
+      card.setPointerCapture(event.pointerId);
+    } catch (err) {
+      /* 有些環境不能抓住指標 */
+    }
+  });
+
+  document.addEventListener("pointermove", function (event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    var dx = event.clientX - dragState.x;
+    var dy = event.clientY - dragState.y;
+    if (!dragState.moved) {
+      if (dx * dx + dy * dy < 36) return;
+      dragState.moved = true;
+      dragState.el.classList.add("is-dragging");
+      beginGhost(dragState.label, event.clientX, event.clientY);
+    }
+    moveGhost(event.clientX, event.clientY);
+    markOver(zoneFromPoint(event.clientX, event.clientY));
+    event.preventDefault();
+  }, { passive: false });
+
+  function finishDrag(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    var moved = dragState.moved;
+    var id = dragState.id;
+    var zone = moved ? zoneFromPoint(event.clientX, event.clientY) : null;
+    endGhost();
+    dragState = null;
+    if (!moved) return;
+    swallowClick = true;
+    if (!zone || zone === placed[id]) return;
+    if (zone === "pool") {
+      if (!placed[id]) return;
+      delete placed[id];
+      selected = null;
+      document.getElementById("assembly-feedback").textContent = "拿回卡片池了。可以再拖一次。";
+      savePractice();
+      renderAssembly();
+      return;
+    }
+    placeOnto(id, zone);
+  }
+
+  document.addEventListener("pointerup", finishDrag);
+  document.addEventListener("pointercancel", function (event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    var moved = dragState.moved;
+    endGhost();
+    dragState = null;
+    if (moved) swallowClick = true;
+  });
+  document.addEventListener("click", function (event) {
+    if (!swallowClick) return;
+    swallowClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
 
   function groupName(id) {
     for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i].title + "・" + GROUPS[i].sub;
