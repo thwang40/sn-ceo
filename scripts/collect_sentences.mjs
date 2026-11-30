@@ -53,9 +53,9 @@ async function clickSafe(page, target) {
     const chrome = document.getElementById("site-chrome");
     const offset = (chrome ? chrome.getBoundingClientRect().height : 0) + 12;
     const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo(0, Math.max(0, top));
+    window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+    el.click();
   });
-  await handle.click();
   return true;
 }
 

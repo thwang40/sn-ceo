@@ -88,7 +88,7 @@
             var host = document.getElementById("quiz-submit");
             host.insertAdjacentHTML(
               "beforebegin",
-              '<p class="warn" id="quiz-warn">還有題目沒選。每題點一個答案再交卷。</p>'
+              '<p class="warn" id="quiz-warn">還有題目沒選。</p>'
             );
             return;
           }
