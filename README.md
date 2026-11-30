@@ -32,7 +32,7 @@ python3 -m http.server 8765
 
 ## 語音
 
-每一句教學文字旁邊有播放鈕，用的是預錄 MP3，不是瀏覽器的機器人發音。檔案在 `audio/clips/`，對照表是 `audio/manifest.json`。改了頁面上的句子之後要重錄：
+點句子文字就播放那一句，用的是預錄 MP3，不是瀏覽器的機器人發音。頁面標題旁留一顆灰色小喇叭。檔案在 `audio/clips/`，對照表是 `audio/manifest.json`。改了頁面上的句子之後要重錄：
 
 ```bash
 node scripts/collect_sentences.mjs

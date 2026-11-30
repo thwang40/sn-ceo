@@ -1,4 +1,4 @@
-/* 每一句旁邊的播放鈕。語音是預錄的 MP3，不用瀏覽器語音合成。 */
+/* 點句子就播放。語音是預錄的 MP3，不用瀏覽器語音合成。 */
 (function () {
   var LEAF = "p, li, h1, h2, h3, h4, summary, .explain, .okbox, .warn, .kicker, .scoreline, button.choice";
   var RATE_KEY = "snceo-audio-rate";
@@ -71,8 +71,21 @@
   }
 
   function clearPlaying() {
-    if (currentBtn) currentBtn.classList.remove("is-playing");
+    document.querySelectorAll(".sentence.is-playing, .speak-title.is-playing").forEach(function (el) {
+      el.classList.remove("is-playing");
+    });
     currentBtn = null;
+  }
+
+  function markPlaying(el, sentence) {
+    clearPlaying();
+    currentBtn = el;
+    if (!el) return;
+    el.classList.add("is-playing");
+    if (!sentence) return;
+    document.querySelectorAll(".sentence").forEach(function (span) {
+      if (span._sentence === sentence) span.classList.add("is-playing");
+    });
   }
 
   function stop() {
@@ -98,16 +111,14 @@
     }
     hashOf(sentence).then(function (id) {
       if (manifestReady && !manifest[id]) return;
-      clearPlaying();
-      currentBtn = btn;
-      btn.classList.add("is-playing");
+      markPlaying(btn, sentence);
+      player.muted = false;
       player.src = "audio/clips/" + id + ".mp3";
       applyRate();
       var started = player.play();
       if (started && started.catch) {
         started.catch(function () {
-          btn.classList.remove("is-playing");
-          if (currentBtn === btn) currentBtn = null;
+          if (currentBtn === btn) clearPlaying();
         });
       }
     });
@@ -126,32 +137,189 @@
     playSentence(next.sentence, next.btn, true);
   });
 
-  function makeButton(sentence) {
+  var arm = null;
+
+  function selectionText() {
+    var sel = window.getSelection ? window.getSelection() : null;
+    return sel ? String(sel).replace(/\s+/g, " ").trim() : "";
+  }
+
+  function cancelArm() {
+    if (!arm) return;
+    clearTimeout(arm.timer);
+    arm = null;
+  }
+
+  function togglePlay(el) {
+    if (!el || el.classList.contains("is-silent") || !el._sentence) return;
+    if (document.body.classList.contains("is-card-dragging")) return;
+    if (currentBtn === el && !player.paused) {
+      stop();
+      return;
+    }
+    playSentence(el._sentence, el, false);
+  }
+
+  function prime(sentence, token) {
+    return hashOf(sentence).then(function (id) {
+      if (!arm || arm.token !== token) return false;
+      if (manifestReady && !manifest[id]) return false;
+      if (player.src.indexOf(id + ".mp3") === -1) player.src = "audio/clips/" + id + ".mp3";
+      applyRate();
+      player.muted = true;
+      var started = player.play();
+      if (started && started.then) {
+        return started.then(function () {
+          if (!arm || arm.token !== token) {
+            player.muted = false;
+            return true;
+          }
+          player.pause();
+          player.muted = false;
+          try {
+            player.currentTime = 0;
+          } catch (e) {
+            /* 還沒能歸零 */
+          }
+          return true;
+        }, function () {
+          player.muted = false;
+          return false;
+        });
+      }
+      return false;
+    });
+  }
+
+  function schedulePlay(el) {
+    cancelArm();
+    var token = {};
+    arm = {
+      el: el,
+      token: token,
+      timer: setTimeout(function () {
+        if (!arm || arm.token !== token) return;
+        arm = null;
+        if (selectionText()) return;
+        togglePlay(el);
+      }, 280)
+    };
+    prime(el._sentence, token);
+  }
+
+  function silence(el) {
+    el.classList.add("is-silent");
+    el.removeAttribute("role");
+    el.removeAttribute("tabindex");
+    el.removeAttribute("aria-label");
+  }
+
+  function bindSentence(span) {
+    var press = null;
+    span.addEventListener("pointerdown", function (event) {
+      if (event.button != null && event.button !== 0) return;
+      if (span.classList.contains("is-silent")) return;
+      press = {
+        x: event.clientX,
+        y: event.clientY,
+        t: Date.now(),
+        id: event.pointerId,
+        selected: !!selectionText()
+      };
+    });
+    span.addEventListener("pointerup", function (event) {
+      if (!press || event.pointerId !== press.id) return;
+      var dx = event.clientX - press.x;
+      var dy = event.clientY - press.y;
+      var moved = dx * dx + dy * dy > 64;
+      var long = Date.now() - press.t > 350;
+      var hadSelection = press.selected;
+      press = null;
+      if (moved || long || hadSelection || selectionText()) span._skipClick = true;
+      else span._armClick = true;
+    });
+    span.addEventListener("pointercancel", function () {
+      press = null;
+      span._skipClick = true;
+    });
+    span.addEventListener("click", function (event) {
+      var selected = selectionText();
+      var skip = span._skipClick || !!selected || !span._armClick;
+      var blocked = span._skipClick || !!selected;
+      span._skipClick = false;
+      span._armClick = false;
+      if (skip) {
+        if (blocked) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        return;
+      }
+      if (span.classList.contains("is-silent") || span.closest("a")) return;
+      schedulePlay(span);
+    });
+    span.addEventListener("dblclick", function () {
+      cancelArm();
+      span._skipClick = true;
+    });
+    span.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if (span.closest("a, button, summary")) return;
+      event.preventDefault();
+      togglePlay(span);
+    });
+  }
+
+  function makeSentence(text, sentence, part, passive) {
+    var span = document.createElement("span");
+    span.className = "sentence";
+    span.textContent = text;
+    span._sentence = sentence;
+    span.dataset.part = String(part);
+    if (!passive) {
+      span.setAttribute("role", "button");
+      span.tabIndex = 0;
+      span.setAttribute("aria-label", "播放：" + sentence);
+      bindSentence(span);
+    }
+    hashOf(sentence).then(function (id) {
+      span.dataset.hash = id;
+      if (manifestReady && !manifest[id]) silence(span);
+    });
+    return span;
+  }
+
+  function makeTitleButton(sentences) {
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "speak-btn";
-    btn.setAttribute("aria-label", "播放這一句");
-    btn.innerHTML = '<span aria-hidden="true">🔊</span>';
-    btn._sentence = sentence;
+    btn.className = "speak-title";
+    btn._sentence = sentences[0];
+    btn.setAttribute("aria-label", "播放：" + sentences.join(""));
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3zm11.5 3a3.5 3.5 0 0 0-1.8-3.06v6.12A3.5 3.5 0 0 0 14.5 12z"/></svg>';
     btn.addEventListener("click", function (event) {
       event.preventDefault();
       event.stopPropagation();
+      if (btn.classList.contains("is-silent")) return;
       if (currentBtn === btn && !player.paused) {
         stop();
         return;
       }
-      playSentence(sentence, btn, false);
+      stop();
+      queue = sentences.slice(1).map(function (sentence) {
+        return { sentence: sentence, btn: btn };
+      });
+      playSentence(sentences[0], btn, true);
     });
-    hashOf(sentence).then(function (id) {
+    hashOf(sentences[0]).then(function (id) {
       btn.dataset.hash = id;
-      if (manifestReady && !manifest[id]) btn.hidden = true;
+      if (manifestReady && !manifest[id]) silence(btn);
     });
     return btn;
   }
 
   function teachingText(el) {
     var clone = el.cloneNode(true);
-    clone.querySelectorAll(".speak-btn, .play-all, .no-speak").forEach(function (node) {
+    clone.querySelectorAll(".speak-btn, .speak-title, .play-all, .no-speak").forEach(function (node) {
       node.remove();
     });
     return (clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim();
@@ -161,7 +329,7 @@
     var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
       acceptNode: function (node) {
         if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement && node.parentElement.closest(".speak-btn, .play-all, .no-speak")) {
+        if (node.parentElement && node.parentElement.closest(".speak-btn, .speak-title, .play-all, .no-speak")) {
           return NodeFilter.FILTER_REJECT;
         }
         return NodeFilter.FILTER_ACCEPT;
@@ -176,102 +344,106 @@
     return nodes;
   }
 
-  function enhanceChoice(el, clean) {
-    if (el.getAttribute("data-spoken-text") === clean && el.closest(".choice-row")) return;
-    var sentences = splitSentences(clean);
-    var row = el.parentElement && el.parentElement.classList.contains("choice-row") ? el.parentElement : null;
-    if (!row) {
-      row = document.createElement("div");
-      row.className = "choice-row";
-      el.parentNode.insertBefore(row, el);
-      row.appendChild(el);
+  function unwrapSentences(el) {
+    el.querySelectorAll(".sentence").forEach(function (span) {
+      var parent = span.parentNode;
+      while (span.firstChild) parent.insertBefore(span.firstChild, span);
+      parent.removeChild(span);
+    });
+    el.querySelectorAll(".speak-btn, .speak-title").forEach(function (node) {
+      node.remove();
+    });
+  }
+
+  function wrapSentences(el, passive) {
+    var nodes = textNodesIn(el);
+    var commits = [];
+    var fragments = [];
+    var acc = "";
+    nodes.forEach(function (node) {
+      var value = node.nodeValue;
+      for (var i = 0; i < value.length; i++) {
+        var last = fragments.length ? fragments[fragments.length - 1] : null;
+        if (!last || last.node !== node) {
+          fragments.push({ node: node, start: i, end: i });
+          last = fragments[fragments.length - 1];
+        }
+        last.end = i + 1;
+        acc += value.charAt(i);
+        var ch = value.charAt(i);
+        if (ch === "。" || ch === "！" || ch === "？") {
+          pushCommit(acc, fragments);
+          acc = "";
+          fragments = [];
+        }
+      }
+    });
+    pushCommit(acc, fragments);
+
+    function pushCommit(raw, frags) {
+      var sentence = raw.replace(/\s+/g, " ").trim();
+      if (!sentence || !/[\u4e00-\u9fff]/.test(sentence)) return;
+      var copy = [];
+      var part = 0;
+      frags.forEach(function (frag) {
+        var mid = frag.node.nodeValue.slice(frag.start, frag.end);
+        if (!mid.trim()) return;
+        if (frag.node.parentElement && frag.node.parentElement.closest("a")) return;
+        copy.push({ node: frag.node, start: frag.start, end: frag.end, part: part });
+        part += 1;
+      });
+      if (copy.length) commits.push({ sentence: sentence, fragments: copy });
     }
-    row.querySelectorAll(".speak-btn").forEach(function (btn) {
-      btn.remove();
-    });
-    sentences.forEach(function (sentence) {
-      row.appendChild(makeButton(sentence));
-    });
-    el.setAttribute("data-spoken-text", clean);
+
+    for (var c = commits.length - 1; c >= 0; c--) {
+      var commit = commits[c];
+      for (var f = commit.fragments.length - 1; f >= 0; f--) {
+        var frag = commit.fragments[f];
+        if (!frag.node.parentNode) continue;
+        var text = frag.node.nodeValue;
+        var before = text.slice(0, frag.start);
+        var mid = text.slice(frag.start, frag.end);
+        var after = text.slice(frag.end);
+        var span = makeSentence(mid, commit.sentence, frag.part, passive);
+        var parent = frag.node.parentNode;
+        frag.node.nodeValue = before;
+        if (after) parent.insertBefore(document.createTextNode(after), frag.node.nextSibling);
+        parent.insertBefore(span, frag.node.nextSibling);
+        if (span.closest("button, summary, a")) {
+          span.removeAttribute("role");
+          span.removeAttribute("tabindex");
+          span.removeAttribute("aria-label");
+        }
+        if (!before) parent.removeChild(frag.node);
+      }
+    }
+    return commits.length;
   }
 
   function enhanceBlock(el) {
     if (el.closest(".no-speak")) return;
     if (el.closest("table")) return;
+    if (el.closest(".card-tap, .slot, button.shot, .drag-ghost")) return;
     if (el.querySelector(LEAF)) return;
     var clean = teachingText(el);
     if (!clean || !/[\u4e00-\u9fff]/.test(clean)) return;
-    if (el.matches("button.choice")) {
-      enhanceChoice(el, clean);
+    if (el.getAttribute("data-spoken-text") === clean) return;
+    unwrapSentences(el);
+    if (el.matches("h1")) {
+      var titleSentences = splitSentences(clean);
+      if (!titleSentences.length) return;
+      el.appendChild(makeTitleButton(titleSentences));
+      el.setAttribute("data-spoken-text", clean);
       return;
     }
-    if (el.getAttribute("data-spoken-text") === clean) return;
-    el.querySelectorAll(".speak-btn").forEach(function (btn) {
-      btn.remove();
-    });
-    el.querySelectorAll(".sentence").forEach(function (span) {
-      span.replaceWith(document.createTextNode(span.textContent));
-    });
-    var sentences = splitSentences(clean);
-    if (!sentences.length) return;
-    var pending = "";
-    var index = 0;
-    var nodes = textNodesIn(el);
-    var guard = 0;
-    while (index < nodes.length && guard < 500) {
-      guard += 1;
-      var textNode = nodes[index];
-      if (!textNode.parentNode) {
-        index += 1;
-        continue;
-      }
-      var text = textNode.nodeValue;
-      var cut = -1;
-      for (var c = 0; c < text.length; c++) {
-        pending += text.charAt(c);
-        var ch = text.charAt(c);
-        if (ch === "。" || ch === "！" || ch === "？") {
-          cut = c;
-          break;
-        }
-      }
-      if (cut === -1) {
-        index += 1;
-        continue;
-      }
-      var sentence = pending.replace(/\s+/g, " ").trim();
-      pending = "";
-      var before = text.slice(0, cut + 1);
-      var after = text.slice(cut + 1);
-      textNode.nodeValue = before;
-      var btn = sentence && /[\u4e00-\u9fff]/.test(sentence) ? makeButton(sentence) : null;
-      if (after) {
-        var rest = document.createTextNode(after);
-        textNode.parentNode.insertBefore(rest, textNode.nextSibling);
-        if (btn) textNode.parentNode.insertBefore(btn, rest);
-        nodes.splice(index + 1, 0, rest);
-        index += 1;
-      } else if (btn) {
-        textNode.parentNode.insertBefore(btn, textNode.nextSibling);
-        index += 1;
-      } else {
-        index += 1;
-      }
-    }
-    var tail = pending.replace(/\s+/g, " ").trim();
-    if (tail && /[\u4e00-\u9fff]/.test(tail)) {
-      var host = nodes.length ? nodes[nodes.length - 1] : null;
-      var anchor = host && host.parentNode ? host : el.lastChild;
-      var tailBtn = makeButton(tail);
-      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(tailBtn, anchor.nextSibling);
-      else el.appendChild(tailBtn);
-    }
+    var passive = !!el.closest("a.mod");
+    if (!wrapSentences(el, passive)) return;
     el.setAttribute("data-spoken-text", clean);
   }
 
   function sectionButtons(section) {
-    return Array.prototype.filter.call(section.querySelectorAll(".speak-btn"), function (btn) {
-      return !btn.hidden && btn._sentence && !btn.closest(".no-speak");
+    return Array.prototype.filter.call(section.querySelectorAll(".sentence"), function (span) {
+      return span.dataset.part === "0" && !span.classList.contains("is-silent") && span._sentence && !span.closest(".no-speak");
     });
   }
 
@@ -359,10 +531,17 @@
   }
 
   function hideMissing() {
-    document.querySelectorAll(".speak-btn").forEach(function (btn) {
-      if (btn.dataset.hash && !manifest[btn.dataset.hash]) btn.hidden = true;
+    document.querySelectorAll(".sentence, .speak-title").forEach(function (el) {
+      if (el.dataset.hash && !manifest[el.dataset.hash]) silence(el);
     });
   }
+
+  document.addEventListener("pointerdown", function () {
+    cancelArm();
+  }, true);
+  document.addEventListener("selectionchange", function () {
+    if (selectionText()) cancelArm();
+  });
 
   function boot() {
     player.setAttribute("hidden", "");
