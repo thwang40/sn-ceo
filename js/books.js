@@ -27,7 +27,7 @@
     host.innerHTML = order
       .map(function (id, index) {
         return (
-          '<div class="panel"><p class="kicker">第 ' +
+          '<div class="panel order-step"><p class="kicker">第 ' +
           (index + 1) +
           ' 步</p><p>' +
           SN.esc(stepById(id).text) +
@@ -63,11 +63,11 @@
     });
     var result = document.getElementById("order-result");
     if (ok) {
-      result.className = "okbox";
+      result.className = "okbox mark-right";
       result.textContent = "順序通順。核心是：先承認只有一套事實，再讓報表用不同切法服務經營與申報。";
       SNStore.resolveWrong("books", "order");
     } else {
-      result.className = "warn";
+      result.className = "warn mark-wrong";
       result.textContent = "還有步驟前後不順。先決定用同一套事實，再盤點、補進正式帳，然後才是管理維度與每月兩份觀點。";
       SNStore.addWrong({
         module: "books",
@@ -90,6 +90,14 @@
     practice.orderOk = ok;
     practice.done = !!(practice.orderOk && practice.scenes >= 2);
     SNStore.setModule("books", { practice: practice });
+    var correctIds = STEPS.map(function (step) {
+      return step.id;
+    });
+    document.querySelectorAll("#order-list .order-step").forEach(function (row, index) {
+      var right = order[index] === correctIds[index];
+      row.classList.toggle("mark-right", right);
+      row.classList.toggle("mark-wrong", !right);
+    });
   }
 
   function mountScenes() {
@@ -142,12 +150,12 @@
         box.querySelectorAll(".choice").forEach(function (choice) {
           choice.disabled = true;
           var i = Number(choice.getAttribute("data-i"));
-          if (i === scene.answer) choice.classList.add("is-correct");
-          else if (i === picked) choice.classList.add("is-wrong");
+          if (i === scene.answer) choice.classList.add("is-correct", "mark-right");
+          else if (i === picked) choice.classList.add("is-wrong", "mark-wrong");
         });
         var explain = box.querySelector(".explain");
         explain.hidden = false;
-        explain.classList.add(picked === scene.answer ? "ok" : "bad");
+        explain.classList.add(picked === scene.answer ? "ok" : "bad", picked === scene.answer ? "mark-right" : "mark-wrong");
         explain.textContent = scene.explain;
         if (picked === scene.answer) SNStore.resolveWrong("books", "scene-" + id);
         else {

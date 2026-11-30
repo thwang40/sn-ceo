@@ -110,13 +110,13 @@
     buttons.forEach(function (btn) {
       var id = btn.getAttribute("data-pick");
       btn.disabled = true;
-      if (id === company.id) btn.classList.add("is-correct");
-      else if (id === pick) btn.classList.add("is-wrong");
+      if (id === company.id) btn.classList.add("is-correct", "mark-right");
+      else if (id === pick) btn.classList.add("is-wrong", "mark-wrong");
     });
     var reveal = document.getElementById("reveal");
     reveal.innerHTML =
       '<div class="explain ' +
-      (ok ? "ok" : "bad") +
+      (ok ? "ok mark-right" : "bad mark-wrong") +
       '"><p>' +
       (ok ? "答對。" : "先看原因。") +
       "是 <strong>" +

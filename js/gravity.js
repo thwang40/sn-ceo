@@ -134,12 +134,12 @@
         box.querySelectorAll(".choice").forEach(function (choice) {
           choice.disabled = true;
           var i = Number(choice.getAttribute("data-i"));
-          if (i === item.answer) choice.classList.add("is-correct");
-          else if (i === picked) choice.classList.add("is-wrong");
+          if (i === item.answer) choice.classList.add("is-correct", "mark-right");
+          else if (i === picked) choice.classList.add("is-wrong", "mark-wrong");
         });
         var explain = box.querySelector(".explain");
         explain.hidden = false;
-        explain.classList.add(picked === item.answer ? "ok" : "bad");
+        explain.classList.add(picked === item.answer ? "ok" : "bad", picked === item.answer ? "mark-right" : "mark-wrong");
         explain.textContent = item.explain(company);
         if (picked === item.answer) SNStore.resolveWrong("gravity", "case-" + id);
         else {

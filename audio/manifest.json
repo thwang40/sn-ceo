@@ -1,5 +1,5 @@
 {
-  "version": "1.4.3",
+  "version": "1.4.4",
   "voice": "zh-TW-HsiaoChenNeural",
   "files": [
     "002ede94644d68a66160.mp3",
@@ -196,6 +196,7 @@
     "3bbb2b70fae9b7d00384.mp3",
     "3c9679046e5bc28d4ca1.mp3",
     "3ca4f1ee3f61daa04176.mp3",
+    "3cf9865bfabc6693c8fa.mp3",
     "3d0688487e5b89808ee5.mp3",
     "3d67bb6c03802a468ad3.mp3",
     "3e35411d25bc3f2a7767.mp3",
@@ -221,6 +222,7 @@
     "44efe2118a62de93263b.mp3",
     "454fa19d610c7a7e043f.mp3",
     "469d3cbc58ddfd26cbc7.mp3",
+    "47600117dca815eabe2c.mp3",
     "4782274de013a281897e.mp3",
     "479aa681af1e92dad4a8.mp3",
     "48358bd18377f5404901.mp3",
@@ -503,7 +505,6 @@
     "a1b56bda9bf666410a3c.mp3",
     "a23f229b4afc70609383.mp3",
     "a256a804ce7f8d9e5f05.mp3",
-    "a29e685ac5eb5d3ef1bb.mp3",
     "a2be7fbb8492a0c7e057.mp3",
     "a2f82568536d69c5478f.mp3",
     "a317b0c1022ac3998721.mp3",
@@ -545,7 +546,6 @@
     "aecfdef26ad956bd92d2.mp3",
     "afb01e1e64111bddcddf.mp3",
     "b0ed96b7c9619bc0ec5a.mp3",
-    "b16ed4e3665511f078e3.mp3",
     "b2b4790891b6c2cae653.mp3",
     "b353446394b7173ae309.mp3",
     "b381d74c40a585774440.mp3",

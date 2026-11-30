@@ -93,12 +93,14 @@
           var ok = card.group === groupId;
           return (
             '<button type="button" class="slot ' +
-            (ok ? "is-correct" : "is-wrong") +
+            (ok ? "is-correct mark-right" : "is-wrong mark-wrong") +
             '" data-placed="' +
             card.id +
             '">' +
             SN.esc(card.label) +
-            "<small>" +
+            '<small class="' +
+            (ok ? "mark-right" : "mark-wrong") +
+            '">' +
             (ok ? "放對了" : "再想一下。") +
             "</small></button>"
           );
@@ -127,6 +129,7 @@ var correct = CARDS.filter(function (card) {
     pile.querySelectorAll("[data-card]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         selected = btn.getAttribute("data-card");
+        fb.className = "";
         fb.textContent = "";
         renderAssembly();
       });
@@ -134,6 +137,7 @@ var correct = CARDS.filter(function (card) {
     boards.querySelectorAll("[data-group-btn]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (!selected) {
+          fb.className = "";
           fb.textContent = "";
           return;
         }
@@ -158,6 +162,7 @@ var correct = CARDS.filter(function (card) {
     var fb = document.getElementById("assembly-feedback");
     if (!card || !group) return;
     placed[id] = group;
+    fb.className = group === card.group ? "mark-right" : "mark-wrong";
     if (group === card.group) {
       fb.textContent = "對。「" + card.label + "」" + card.why;
       SNStore.resolveWrong("statements", "card-" + card.id);
@@ -288,7 +293,9 @@ var correct = CARDS.filter(function (card) {
       if (!placed[id]) return;
       delete placed[id];
       selected = null;
-      document.getElementById("assembly-feedback").textContent = "拿回卡片池了。";
+      var backNote = document.getElementById("assembly-feedback");
+      backNote.className = "";
+      backNote.textContent = "拿回卡片池了。";
       savePractice();
       renderAssembly();
       return;
@@ -437,7 +444,7 @@ var correct = CARDS.filter(function (card) {
         })
         .join("");
     } else {
-      html += '<p class="explain ' + (step.picked === step.answer ? "ok" : "bad") + '">' + SN.esc(step.explain) + "</p>";
+      html += '<p class="explain ' + (step.picked === step.answer ? "ok mark-right" : "bad mark-wrong") + '">' + SN.esc(step.explain) + "</p>";
       if (stepIndex < STEPS.length - 1) html += '<button type="button" class="primary" id="next-step">下一步</button>';
       else html += '<p class="okbox">六步走完。期初現金 80，加上營業 ' + s.cfo + "、投資 " + s.cfi + "、籌資 " + s.cff + "，期末現金 " + s.cash + "。</p>";
     }
@@ -554,7 +561,9 @@ var correct = CARDS.filter(function (card) {
       placed = {};
       selected = null;
       deck = shuffle(CARDS);
-      document.getElementById("assembly-feedback").textContent = "";
+      var cleared = document.getElementById("assembly-feedback");
+      cleared.className = "";
+      cleared.textContent = "";
       savePractice();
       renderAssembly();
     });
