@@ -1,5 +1,5 @@
 /* 發版時 CACHE_VERSION 要與 version.json、js/version.js 相同。 */
-var CACHE_VERSION = "1.4.3";
+var CACHE_VERSION = "1.4.4";
 var CACHE = "snceo-" + CACHE_VERSION;
 var FILES = [
   "index.html",

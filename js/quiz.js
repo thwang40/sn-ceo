@@ -10,8 +10,8 @@
         .map(function (choice, i) {
           var cls = "choice";
           if (locked) {
-            if (i === q.answer) cls += " is-correct";
-            else if (i === picked) cls += " is-wrong";
+            if (i === q.answer) cls += " is-correct mark-right";
+            else if (i === picked) cls += " is-wrong mark-wrong";
           } else if (i === picked) cls += " is-picked";
           return (
             '<button type="button" class="' +
@@ -48,7 +48,7 @@
             var ok = picked === q.answer;
             block +=
               '<p class="explain ' +
-              (ok ? "ok" : "bad") +
+              (ok ? "ok mark-right" : "bad mark-wrong") +
               '">' +
               (ok ? "答對。" : "這題先記下來。") +
               SN.esc(q.explain) +
