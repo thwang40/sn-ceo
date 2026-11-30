@@ -46,6 +46,19 @@ async function grab(page) {
   add(list);
 }
 
+async function clickSafe(page, target) {
+  const handle = typeof target === "string" ? await page.$(target) : target;
+  if (!handle) return false;
+  await handle.evaluate((el) => {
+    const chrome = document.getElementById("site-chrome");
+    const offset = (chrome ? chrome.getBoundingClientRect().height : 0) + 12;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo(0, Math.max(0, top));
+  });
+  await handle.click();
+  return true;
+}
+
 async function quizPasses(page) {
   if (!(await page.$("#quiz .choice"))) return;
   async function answer(index) {
@@ -67,7 +80,7 @@ async function quizPasses(page) {
   await answer(0);
   const retry = await page.$("#quiz-retry");
   if (retry) {
-    await retry.click();
+    await clickSafe(page, retry);
     await answer(2);
   }
 }
@@ -101,25 +114,25 @@ try {
     const card = await page.$("#pile [data-card]");
     if (!card) break;
     const id = await card.evaluate((el) => el.getAttribute("data-card"));
-    await card.click();
+    await clickSafe(page, card);
     for (const group of ["asset", "liability", "equity", "is", "cfo", "cfi", "cff"]) {
       const btn = await page.$(`[data-group-btn="${group}"]`);
       if (!btn) continue;
-      await btn.click();
+      await clickSafe(page, btn);
       await grab(page);
       const feedback = await page.$eval("#assembly-feedback", (el) => el.textContent);
       if (feedback.startsWith("對")) break;
       const back = await page.$(`[data-placed="${id}"]`);
-      if (back) await back.click();
+      if (back) await clickSafe(page, back);
     }
   }
   for (let step = 0; step < 6; step++) {
     const choice = await page.$('#scenario [data-choice="0"]');
     if (!choice) break;
-    await choice.click();
+    await clickSafe(page, choice);
     await grab(page);
     const next = await page.$("#next-step");
-    if (next) await next.click();
+    if (next) await clickSafe(page, next);
   }
   await quizPasses(page);
 
@@ -136,27 +149,27 @@ try {
   for (let i = 0; i < 8; i++) {
     const choice = await page.$("#hunt [data-pick]");
     if (!choice) break;
-    await choice.click();
+    await clickSafe(page, choice);
     await grab(page);
     const next = await page.$("#next-card");
-    if (next) await next.click();
+    if (next) await clickSafe(page, next);
   }
   await quizPasses(page);
 
   await page.goto(BASE + "growth.html", { waitUntil: "networkidle0" });
   await grab(page);
   for (const preset of ["steady", "fast", "stock", "margin"]) {
-    await page.click(`[data-preset="${preset}"]`);
+    await clickSafe(page, `[data-preset="${preset}"]`);
     await grab(page);
   }
   await quizPasses(page);
 
   await page.goto(BASE + "books.html", { waitUntil: "networkidle0" });
   await grab(page);
-  await page.click("#check-order");
+  await clickSafe(page, "#check-order");
   await grab(page);
   const scenes = await page.$$('#scenes [data-i="0"]');
-  for (const scene of scenes) await scene.click();
+  for (const scene of scenes) await clickSafe(page, scene);
   await grab(page);
   await quizPasses(page);
 
@@ -165,7 +178,7 @@ try {
   const cases = await page.$$("article.panel");
   for (const card of cases) {
     const choice = await card.$('[data-i="0"]');
-    if (choice) await choice.click();
+    if (choice) await clickSafe(page, choice);
   }
   await grab(page);
   await quizPasses(page);

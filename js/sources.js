@@ -26,4 +26,17 @@
   dialog.addEventListener("click", function (event) {
     if (event.target === dialog) dialog.close();
   });
+
+  function markTall(img) {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    if (img.naturalHeight / img.naturalWidth > 2.4) {
+      var btn = img.closest("button.shot");
+      if (btn) btn.classList.add("is-tall");
+    }
+  }
+
+  document.querySelectorAll(".thumbs img").forEach(function (img) {
+    if (img.complete) markTall(img);
+    else img.addEventListener("load", function () { markTall(img); });
+  });
 })();
