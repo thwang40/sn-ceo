@@ -26,7 +26,7 @@
     if (top) {
       var n = wrongOpenCount();
       top.innerHTML =
-        '<a class="brand" href="index.html">CEO 練功房</a>' +
+        '<a class="brand" href="index.html">超級數字力 CEO 練功房</a>' +
         '<div class="top-actions">' +
         '<span class="ver" title="目前版本">v' + esc(window.SN_VERSION || "") + "</span>" +
         '<a class="top-link" href="notebook.html">錯題本' + (n ? '<span class="count">' + n + "</span>" : "") + "</a>" +
@@ -105,8 +105,26 @@
       });
   }
 
+  function stackChrome() {
+    var top = document.getElementById("topbar");
+    if (!top || document.getElementById("site-chrome")) return;
+    var chrome = document.createElement("div");
+    chrome.id = "site-chrome";
+    chrome.className = "no-speak";
+    top.parentNode.insertBefore(chrome, top);
+    chrome.appendChild(top);
+    var banner = document.getElementById("version-banner");
+    if (banner) chrome.appendChild(banner);
+    function apply() {
+      document.documentElement.style.setProperty("--chrome-h", chrome.offsetHeight + "px");
+    }
+    apply();
+    if (window.ResizeObserver) new ResizeObserver(apply).observe(chrome);
+  }
+
   document.addEventListener("sn-store", renderChrome);
   document.addEventListener("DOMContentLoaded", function () {
+    stackChrome();
     renderChrome();
     checkVersion();
     registerSW();
