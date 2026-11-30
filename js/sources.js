@@ -2,6 +2,7 @@
   var dialog = document.getElementById("shot-view");
   var full = document.getElementById("shot-full");
   var caption = document.getElementById("shot-caption");
+  var badge = document.getElementById("shot-badge");
   var stage = document.getElementById("shot-stage");
   var openFile = document.getElementById("shot-open");
 
@@ -10,7 +11,9 @@
       var src = btn.getAttribute("data-full");
       full.src = src;
       full.alt = btn.getAttribute("data-alt") || "";
-      caption.textContent = btn.getAttribute("data-caption") || "";
+      var label = btn.getAttribute("data-caption") || "";
+      caption.textContent = label;
+      if (badge) badge.textContent = label;
       if (openFile) openFile.href = src;
       stage.scrollTop = 0;
       stage.scrollLeft = 0;

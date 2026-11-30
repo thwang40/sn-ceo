@@ -99,7 +99,7 @@
             '">' +
             SN.esc(card.label) +
             "<small>" +
-            (ok ? "放對了" : "再想一下，拖回去或點一下拿回來") +
+            (ok ? "放對了" : "再想一下。") +
             "</small></button>"
           );
         })
@@ -122,7 +122,7 @@ var correct = CARDS.filter(function (card) {
     return placed[card.id] === card.group;
   }).length;
   if (correct === CARDS.length) status.textContent = "16 張都放對了。";
-  else status.textContent = "放對 " + correct + " / " + CARDS.length + (selected ? "。現在選的是「" + cardById(selected).label + "」。" : "。拖到格子上，或先點卡片再點位置。");
+  else status.textContent = "放對 " + correct + " / " + CARDS.length + (selected ? "。現在選的是「" + cardById(selected).label + "」。" : "。");
     var fb = document.getElementById("assembly-feedback");
     pile.querySelectorAll("[data-card]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -134,7 +134,7 @@ var correct = CARDS.filter(function (card) {
     boards.querySelectorAll("[data-group-btn]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         if (!selected) {
-          fb.textContent = "先點左邊的卡片，或直接把卡片拖過來。";
+          fb.textContent = "";
           return;
         }
         placeOnto(selected, btn.getAttribute("data-group-btn"));
@@ -288,7 +288,7 @@ var correct = CARDS.filter(function (card) {
       if (!placed[id]) return;
       delete placed[id];
       selected = null;
-      document.getElementById("assembly-feedback").textContent = "拿回卡片池了。可以再拖一次。";
+      document.getElementById("assembly-feedback").textContent = "拿回卡片池了。";
       savePractice();
       renderAssembly();
       return;

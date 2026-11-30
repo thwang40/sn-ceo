@@ -41,8 +41,8 @@
       clueKeys: ["gm", "om", "dio", "dso", "dpo", "cash"],
       choices: ["costco", "walmart", "pcsc", "apple"],
       source: {
-        title: "Costco Wholesale Corporation Form 10-K",
-        detail: "美國 SEC XBRL company facts，表單 10-K，申報日 2026-10-07。CIK 0000909832。",
+        title: "好市多公開年度報告",
+        detail: "美國證券主管機關公開的年度報告，申報日 2026-10-07。",
         url: "https://www.sec.gov/edgar/browse/?CIK=909832&owner=exclude"
       },
       explain:
@@ -91,8 +91,8 @@
       clueKeys: ["gm", "om", "dio", "dso", "dpo", "cash"],
       choices: ["walmart", "costco", "pcsc", "delta"],
       source: {
-        title: "Walmart Inc. Form 10-K",
-        detail: "美國 SEC XBRL company facts，表單 10-K，申報日 2026-03-13。CIK 0000104169。",
+        title: "沃爾瑪公開年度報告",
+        detail: "美國證券主管機關公開的年度報告，申報日 2026-03-13。",
         url: "https://www.sec.gov/edgar/browse/?CIK=104169&owner=exclude"
       },
       explain:
@@ -189,8 +189,8 @@
       clueKeys: ["gm", "om", "dio", "dpo", "cash", "cashsec"],
       choices: ["apple", "nvidia", "tsmc", "costco"],
       source: {
-        title: "Apple Inc. Form 10-K",
-        detail: "美國 SEC XBRL company facts，表單 10-K，申報日 2026-11-03。CIK 0000320193。資產 404,548＝負債 292,455＋權益 112,093。",
+        title: "蘋果公開年度報告",
+        detail: "美國證券主管機關公開的年度報告，申報日 2026-11-03。資產 404,548＝負債 292,455＋權益 112,093。",
         url: "https://www.sec.gov/edgar/browse/?CIK=320193&owner=exclude"
       },
       explain:
@@ -239,8 +239,8 @@
       clueKeys: ["gm", "om", "dio", "dso", "debt", "cash"],
       choices: ["nvidia", "tsmc", "apple", "jpm"],
       source: {
-        title: "NVIDIA Corporation Form 10-K",
-        detail: "美國 SEC XBRL company facts，表單 10-K，申報日 2026-02-25。CIK 0001045810。資產 206,803＝負債 49,510＋權益 157,293。近期 10-K 的資本支出標籤沒有對到本年度，本卡不列資本支出。",
+        title: "輝達公開年度報告",
+        detail: "美國證券主管機關公開的年度報告，申報日 2026-02-25。資產 206,803＝負債 49,510＋權益 157,293。這份報告對不到本年花在設備上的金額，所以不列資本支出。",
         url: "https://www.sec.gov/edgar/browse/?CIK=1045810&owner=exclude"
       },
       explain:
@@ -290,11 +290,11 @@
       choices: ["tsmc", "nvidia", "apple", "pcsc"],
       source: {
         title: "台積電 2024 年度合併財務報表與年報營業概況",
-        detail: "資產負債與損益取自 2024 年 12 月 31 日合併財務報表（英文，經會計師查核）。營業現金流與購置不動產廠房設備取自 2024 年報 Business Overview 的合併現金流量摘要，並與財報的稅前淨利 1,405,839 百萬元對得起來。",
+        detail: "資產負債與損益取自 2024 年 12 月 31 日合併財務報表（英文，經會計師查核）。營業現金流與購置不動產廠房設備取自 2024 年報營業概況的合併現金流量摘要，並與財報的稅前淨利 1,405,839 百萬元對得起來。",
         url: "https://investor.tsmc.com/sites/ir/financial-report/2024/TSMC%202024Q4%20Consolidated%20Financial%20Statements_E.pdf"
       },
       sourceExtra: {
-        title: "2024 Business Overview 現金流量摘要",
+        title: "2024 年報營業概況的現金流量摘要",
         url: "https://investor.cld.tsmc.com/sites/ir/annual-report/2024/2024-Business%20Overview.pdf"
       },
       explain:
@@ -335,14 +335,14 @@
         operatingCashFlow: "Net cash provided by operating activities"
       },
       liabilitiesDerived:
-        "負債總額以資產 81,317 減股東權益 20,853 得到 60,464。Liabilities and stockholders' equity 等於資產總額。這份近期 XBRL 沒有單獨的負債總額標籤，也沒有需要另扣的非控制權益餘額。",
+        "負債總額以資產 81,317 減股東權益 20,853 得到 60,464。負債加股東權益等於資產總額。這份報告沒有單獨列出負債總額，也沒有要另外扣除的非控制權益。",
       ppeNote: "不動產、廠房、設備與融資租賃使用權資產淨額／資產總額。",
       cashLabel: "現金占總資產",
       clueKeys: ["om", "nm", "ppe", "debt", "cash", "dso"],
       choices: ["delta", "jpm", "walmart", "tsmc"],
       source: {
-        title: "Delta Air Lines, Inc. Form 10-K",
-        detail: "美國 SEC XBRL company facts，表單 10-K，申報日 2026-02-11。CIK 0000027904。沒有抓到與收入同一套、可核對的營業成本總額，所以不列毛利率與存貨天數。",
+        title: "達美航空公開年度報告",
+        detail: "美國證券主管機關公開的年度報告，申報日 2026-02-11。沒有抓到與收入同一套、可核對的營業成本總額，所以不列毛利率與存貨天數。",
         url: "https://www.sec.gov/edgar/browse/?CIK=27904&owner=exclude"
       },
       explain:
@@ -382,8 +382,8 @@
       clueKeys: ["nm", "nii", "debt", "deposits", "equity", "cash"],
       choices: ["jpm", "delta", "apple", "costco"],
       source: {
-        title: "JPMorgan Chase & Co. Form 10-K",
-        detail: "美國 SEC XBRL company facts，表單 10-K，申報日 2026-02-13。CIK 0000019617。資產 4,424,900＝負債 4,062,462＋權益 362,438。銀行的營業現金流分類與一般產業不同，本站不用它判斷「現金流是否跟上淨利」。",
+        title: "摩根大通公開年度報告",
+        detail: "美國證券主管機關公開的年度報告，申報日 2026-02-13。資產 4,424,900＝負債 4,062,462＋權益 362,438。銀行的營業現金流分類與一般產業不同，本站不用它判斷「現金流是否跟上淨利」。",
         url: "https://www.sec.gov/edgar/browse/?CIK=19617&owner=exclude"
       },
       explain:
